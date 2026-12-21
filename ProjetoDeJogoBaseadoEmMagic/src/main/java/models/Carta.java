@@ -24,7 +24,10 @@ public class Carta {
         this.right = right;
     }
 	
-	
+	public String getNome() {
+        return nome;
+    }
+
     public int getUp() {
 		return up;
 	}

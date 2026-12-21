@@ -4,15 +4,153 @@ import java.util.*;
 
 public class Jogo {
 
-	public void iniciarJogadores(String nome1, String nome2);
-	public List<Carta> getCartasDisponiveis();            // as 10 sorteadas
-	public void escolherCarta(Jogador j, Carta c);        // fase de seleção
-	public void trocarCartas(Jogador a, int i, int j);    // fase de troca
-	public boolean jogarCarta(Carta c, int linha, int coluna);  // usa tabuleiro.putCard
-	public Jogador getJogadorAtual();
-	public boolean terminou();                            // tabuleiro.isfull()
-	public Jogador getVencedor();
+	private Tabuleiro sistema;
+	private Jogador playerOne;
+	private Jogador playerTwo;
+	private Jogador currentPlayer;
+	private ArrayList<Carta> cartasDisponiveis;
+	private ArrayList<Carta> cartasParaEscolha;
 
+
+	/* public void iniciarJogadores(String nome1, String nome2);
+
+	public List<Carta> getCartasDisponiveis();            // as 10 sorteadas
+
+	public void escolherCarta(Jogador j, Carta c);        // fase de seleção
+
+	public void trocarCartas(Jogador a, int i, int j);    // fase de troca
+
+	public boolean jogarCarta(Carta c, int linha, int coluna);  // usa tabuleiro.putCard
+
+	public Jogador getJogadorAtual();
+
+	public boolean terminou();                            // tabuleiro.isfull()
+
+	public Jogador getVencedor(); */
+
+	public Jogador getCurrentPlayer() {
+		return currentPlayer;
+	}
+
+	public void selecao(int cartaDesejada, Jogador player, Map<Integer, Carta> novoMap, Map<Integer, Carta> aux) {
+		if (cartaDesejada < 0 || cartaDesejada > 10 || aux.get(cartaDesejada - 1) == null) {
+			throw new IllegalArgumentException();
+		}
+		player.addCard(aux.get(cartaDesejada - 1));
+		novoMap.remove(aux.get(cartaDesejada - 1).getId());
+		aux.remove(cartaDesejada - 1);
+	}
+
+	public boolean prepararJogadores(String nome1, String nome2) {
+
+		if (nome1 == null || nome2 == null ||
+				nome1.isBlank() || nome2.isBlank()) {
+			return false;
+		}
+
+		this.playerOne = new Jogador(nome1);
+		this.playerTwo = new Jogador(nome2);
+
+		criarCartas();
+		sortearCartas();
+
+		this.currentPlayer = playerOne;
+
+		return true;
+	}
+
+	private void criarCartas() {
+
+		cartasDisponiveis = new ArrayList<>();
+
+		cartasDisponiveis.add(new Carta("Gayla", "THUNDER", 1, 2, 4, 4, 1));
+		cartasDisponiveis.add(new Carta("Mesmerize", "NEUTRAL", 2, 5, 4, 3, 3));
+		cartasDisponiveis.add(new Carta("Forbidden", "NEUTRAL", 3, 6, 2, 3, 6));
+		cartasDisponiveis.add(new Carta("Cactuar", "NEUTRAL", 4, 6, 3, 6, 2));
+		cartasDisponiveis.add(new Carta("Bomb", "FIRE", 5, 2, 3, 6, 7));
+		cartasDisponiveis.add(new Carta("Blue Dragon", "POISON", 6, 6, 3, 7, 2));
+		cartasDisponiveis.add(new Carta("PuPu", "NEUTRAL", 7, 3, 1, 2, 10));
+		cartasDisponiveis.add(new Carta("Wedge, Biggs", "NEUTRAL", 8, 6, 7, 2, 6));
+		cartasDisponiveis.add(new Carta("Iguion", "NEUTRAL", 9, 8, 2, 8, 2));
+		cartasDisponiveis.add(new Carta("Propagator", "NEUTRAL", 10, 8, 8, 4, 4));
+		cartasDisponiveis.add(new Carta("Tiamat", "NEUTRAL", 11, 8, 4, 5, 8));
+		cartasDisponiveis.add(new Carta("Chubby Chocobo", "NEUTRAL", 12, 4, 9, 8, 4));
+		cartasDisponiveis.add(new Carta("Shiva", "ICE", 13, 6, 9, 4, 7));
+		cartasDisponiveis.add(new Carta("Minotaur", "EARTH", 14, 9, 9, 2, 5));
+		cartasDisponiveis.add(new Carta("Leviathan", "WATER", 15, 7, 7, 1, 10));
+		cartasDisponiveis.add(new Carta("Alexander", "HOLY", 16, 9, 2, 4, 10));
+		cartasDisponiveis.add(new Carta("Eden", "NEUTRAL", 17, 4, 10, 9, 4));
+		cartasDisponiveis.add(new Carta("Selphie", "NEUTRAL", 18, 10, 4, 6, 8));
+		cartasDisponiveis.add(new Carta("Rinoa", "NEUTRAL", 19, 4, 10, 2, 10));
+		cartasDisponiveis.add(new Carta("Squall", "NEUTRAL", 20, 10, 9, 6, 4));
+	}
+
+	public void sortearCartas() {
+
+		ArrayList<Carta> sorteadas = new ArrayList<>(cartasDisponiveis);
+
+		Collections.shuffle(sorteadas);
+
+		cartasParaEscolha = new ArrayList<>(sorteadas.subList(0, 10));
+	}
+
+	public ArrayList<Carta> getCartasParaEscolha() {
+		return cartasParaEscolha;
+	}
+
+	public Jogador getPlayerOne() {
+		return playerOne;
+	}
+
+	public Jogador getPlayerTwo() {
+		return playerTwo;
+	}
+
+	public boolean selecionarCarta(Carta carta) {
+
+		if (carta == null || cartasParaEscolha == null) {
+			return false;
+		}
+
+		if (!cartasParaEscolha.contains(carta)) {
+			return false;
+		}
+
+		if (currentPlayer.getCartas().size() >= 5) {
+			return false;
+		}
+
+		currentPlayer.addCard(carta);
+
+		cartasParaEscolha.remove(carta);
+		cartasDisponiveis.remove(carta);
+
+		// Quando o primeiro jogador terminar,
+		// inicia a seleção do segundo jogador.
+		if (currentPlayer.getCartas().size() == 5) {
+
+			if (currentPlayer == playerOne) {
+
+				currentPlayer = playerTwo;
+
+				sortearCartas();
+
+			} else {
+
+				cartasParaEscolha.clear();
+
+				return true;
+			}
+		}
+
+		return true;
+	}
+
+	public boolean selecaoFinalizada() {
+		return playerOne.getCartas().size() == 5
+				&& playerTwo.getCartas().size() == 5;
+	}
+}
 
 
 	
