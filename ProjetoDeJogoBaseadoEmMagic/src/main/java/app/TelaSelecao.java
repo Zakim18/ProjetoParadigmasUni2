@@ -3,18 +3,26 @@ package app;
 
 import models.Carta;
 import models.Jogo;
-
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
+import javafx.scene.layout.Background;
+import javafx.scene.layout.BackgroundFill;
+import javafx.scene.layout.CornerRadii;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.paint.CycleMethod;
+import javafx.scene.paint.LinearGradient;
+import javafx.scene.paint.Stop;
 import javafx.stage.Stage;
 
 public class TelaSelecao {
 
     private Stage stage;
     private Jogo jogo;
+    private String corCarta;
 
     private Label jogador;
     private GridPane grade;
@@ -23,10 +31,23 @@ public class TelaSelecao {
 
         this.stage = stage;
         this.jogo = jogo;
+        this.corCarta = "#263449";
 
         Label titulo = new Label("SELEÇÃO DE CARTAS");
 
+        titulo.setStyle(
+                "-fx-font-size: 16px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-text-fill: #E7C987;" +
+                        "-fx-font-family: Georgia;");
+
         jogador = new Label();
+
+        jogador.setStyle(
+                "-fx-font-size: 14px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-text-fill: #AEBACB;" +
+                        "-fx-letter-spacing: 4px;");
 
         grade = new GridPane();
 
@@ -37,6 +58,13 @@ public class TelaSelecao {
         VBox layout = new VBox(20);
 
         layout.setAlignment(Pos.CENTER);
+
+        layout.setBackground(
+                new Background(
+                        new BackgroundFill(
+                                gradiente,
+                                CornerRadii.EMPTY,
+                                Insets.EMPTY)));
 
         layout.getChildren().addAll(
                 titulo,
@@ -53,12 +81,18 @@ public class TelaSelecao {
 
     private void atualizarTela() {
 
+        if (jogo.getCurrentPlayer() == jogo.getPlayerOne()) {
+
+            corCarta = "#263449";
+        } else {
+            corCarta = "#632B35";
+        }
+
         jogador.setText(
                 "Vez de: " + jogo.getCurrentPlayer().getNome()
                         + " | Cartas selecionadas: "
                         + jogo.getCurrentPlayer().getCartas().size()
                         + "/5");
-
         grade.getChildren().clear();
 
         if (jogo.selecaoFinalizada()) {
@@ -121,7 +155,7 @@ public class TelaSelecao {
                 tipo);
 
         cartaVisual.setStyle(
-                "-fx-background-color: #263449;" +
+                "-fx-background-color: " + corCarta + ";" +
                         "-fx-border-color: #F5D58A;" +
                         "-fx-border-width: 3;" +
                         "-fx-border-radius: 8;" +
@@ -150,4 +184,12 @@ public class TelaSelecao {
 
         return cartaVisual;
     }
+
+    LinearGradient gradiente = new LinearGradient(
+            0, 0, 1, 1,
+            true,
+            CycleMethod.NO_CYCLE,
+            new Stop(0, Color.web("#101827")),
+            new Stop(1, Color.web("#2e1117")));
+
 }
