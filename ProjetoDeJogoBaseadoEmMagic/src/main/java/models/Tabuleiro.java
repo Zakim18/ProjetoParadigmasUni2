@@ -126,6 +126,15 @@ public class Tabuleiro {
 	   }
 	}
 
+	public Posicao getPosicao(int linha, int coluna) {
+
+		if (linha < 0 || linha >= 3 ||
+				coluna < 0 || coluna >= 3) {
+			return null;
+		}
+
+		return cardsField[linha][coluna];
+	}
 
 
 }

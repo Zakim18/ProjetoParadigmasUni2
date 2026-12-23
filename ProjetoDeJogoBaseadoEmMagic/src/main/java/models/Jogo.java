@@ -28,6 +28,10 @@ public class Jogo {
 
 	public Jogador getVencedor(); */
 
+	public Jogo() {
+		sistema = new Tabuleiro();
+	}
+
 	public Jogador getCurrentPlayer() {
 		return currentPlayer;
 	}
@@ -150,10 +154,73 @@ public class Jogo {
 		return playerOne.getCartas().size() == 5
 				&& playerTwo.getCartas().size() == 5;
 	}
+
+	public Tabuleiro getTabuleiro() {
+		return sistema;
+	}
+
+	public boolean jogarCarta(Carta carta, int linha, int coluna) {
+
+		if (carta == null || currentPlayer == null) {
+			return false;
+		}
+
+		// Verifica se a carta pertence ao jogador atual
+		if (!currentPlayer.getCartas().contains(carta)) {
+			return false;
+		}
+
+		// Tenta colocar a carta no tabuleiro
+		boolean jogadaValida = sistema.putCard(
+				linha,
+				coluna,
+				carta,
+				currentPlayer);
+
+		if (!jogadaValida) {
+			return false;
+		}
+
+		// Remove a carta da mão
+		currentPlayer.removeCard(carta);
+
+		// Alterna o jogador
+		if (currentPlayer == playerOne) {
+			currentPlayer = playerTwo;
+		} else {
+			currentPlayer = playerOne;
+		}
+
+		return true;
+	}
+
+	public boolean partidaFinalizada() {
+		return sistema.isfull();
+	}
+
+	public Jogador getVencedor() {
+
+		if (playerOne.getPontuacao() > playerTwo.getPontuacao()) {
+			return playerOne;
+		}
+
+		if (playerTwo.getPontuacao() > playerOne.getPontuacao()) {
+			return playerTwo;
+		}
+
+		return sistema.Desempate(playerOne, playerTwo);
+	}
+
 }
 
 
-	
+
+
+
+
+
+
+
 	/* public Jogo() {
 		sistema = new Tabuleiro();
 	}
@@ -165,12 +232,12 @@ public class Jogo {
 		String nome1 = lerString("Insira o nome do Jogador 1: ");
 		String nome2 = lerString("\nInsira o nome do Jogador 2: ");
 		clearVision();
-		
+
 		startPlayers(nome1, nome2);
 
 	private Carta choiceCard(Jogador player) throws Exception {
 		int escolha = lerNum("Escolha uma carta para jogar:");
-		
+
 		try {
 			Carta cartaEscolhida = player.getCartas().get(escolha-1);
 				if (cartaEscolhida != null) {
@@ -184,7 +251,7 @@ public class Jogo {
 			return choiceCard(player);
 			}
 	}
-	
+
 	private boolean startPlayers (String nome, String nome2) {
     	if ( nome.isBlank() || nome2.isBlank() ) {
     		return false;
@@ -216,7 +283,7 @@ public class Jogo {
 
     	this.playerOne = new Jogador(nome);
     	this.playerTwo = new Jogador(nome2);
-    	
+
     	Map CartasPlayer2 = escolherCartas(cartas, playerOne);
 		escolherCartas(CartasPlayer2, playerTwo);
 

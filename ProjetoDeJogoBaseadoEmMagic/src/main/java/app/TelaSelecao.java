@@ -70,6 +70,9 @@ public class TelaSelecao {
 
             grade.add(mensagem, 0, 0);
 
+            TelaJogo tela = new TelaJogo();
+            tela.mostrar(stage, jogo);
+
             return;
         }
 
