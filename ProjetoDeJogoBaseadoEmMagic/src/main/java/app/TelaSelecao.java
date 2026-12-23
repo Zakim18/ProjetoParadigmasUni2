@@ -1,17 +1,13 @@
 
 package app;
 
+import javafx.scene.layout.*;
 import models.Carta;
 import models.Jogo;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
-import javafx.scene.layout.Background;
-import javafx.scene.layout.BackgroundFill;
-import javafx.scene.layout.CornerRadii;
-import javafx.scene.layout.GridPane;
-import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.CycleMethod;
 import javafx.scene.paint.LinearGradient;
@@ -114,7 +110,7 @@ public class TelaSelecao {
 
             Carta carta = jogo.getCartasParaEscolha().get(i);
 
-            VBox cartaVisual = aparenciaCarta(carta);
+            StackPane cartaVisual = aparenciaCarta(carta);
 
             int coluna = i % 5;
             int linha = i / 5;
@@ -123,7 +119,7 @@ public class TelaSelecao {
         }
     }
 
-    private VBox aparenciaCarta(Carta carta) {
+    private StackPane aparenciaCarta(Carta carta) {
 
         Label nome = new Label(carta.getNome());
         Label tipo = new Label(carta.getTipo());
@@ -133,33 +129,40 @@ public class TelaSelecao {
         Label direita = new Label(carta.retornarValor(carta.getRight()));
         Label baixo = new Label(carta.retornarValor(carta.getDown()));
 
-        GridPane valores = new GridPane();
+        VBox nomeETipo = new VBox(2, nome, tipo);
+        nomeETipo.setAlignment(Pos.CENTER);
+        nomeETipo.setMaxSize(VBox.USE_PREF_SIZE, VBox.USE_PREF_SIZE);
+        nomeETipo.setTranslateY(30);
+        nomeETipo.setStyle(
+                "-fx-background-color: #00000066;"
+        );
 
-        valores.setAlignment(Pos.CENTER);
-        valores.setHgap(15);
-        valores.setVgap(10);
-
-        valores.add(cima, 1, 0);
-        valores.add(esquerda, 0, 1);
-        valores.add(direita, 2, 1);
-        valores.add(baixo, 1, 2);
-
-        VBox cartaVisual = new VBox(15);
-
-        cartaVisual.setAlignment(Pos.CENTER);
+        StackPane cartaVisual = new StackPane(nomeETipo, cima, esquerda, direita, baixo);
+        cartaVisual.setMinSize(120, 160);
         cartaVisual.setPrefSize(120, 160);
+        cartaVisual.setMaxSize(120, 160);
 
-        cartaVisual.getChildren().addAll(
-                nome,
-                valores,
-                tipo);
+        // valores nas extremidades
+        StackPane.setAlignment(cima, Pos.TOP_CENTER);
+        StackPane.setAlignment(esquerda, Pos.CENTER_LEFT);
+        StackPane.setAlignment(direita, Pos.CENTER_RIGHT);
+        StackPane.setAlignment(baixo, Pos.BOTTOM_CENTER);
 
+        // distância das bordas
+        for (Label l : new Label[] { cima, esquerda, direita, baixo }) {
+            StackPane.setMargin(l, new Insets(6));
+        }
+
+        String imagem = "/imagens/cartasSelecao/" + carta.getId() + ".png";
         cartaVisual.setStyle(
-                "-fx-background-color: " + corCarta + ";" +
+                        "-fx-background-image: url('" + imagem + "');" +
+                        "-fx-background-size: cover;" +
+                        "-fx-background-position: center;" +
+                        "-fx-background-repeat: no-repeat;" +
                         "-fx-border-color: #F5D58A;" +
                         "-fx-border-width: 3;" +
                         "-fx-border-radius: 8;" +
-                        "-fx-background-radius: 8;" +
+                        "-fx-background-radius: 7;" +
                         "-fx-cursor: hand;");
 
         nome.setStyle("-fx-text-fill: #F5D58A; -fx-font-weight: bold;");
