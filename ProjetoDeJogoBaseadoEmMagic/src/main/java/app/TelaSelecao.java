@@ -132,7 +132,7 @@ public class TelaSelecao {
         VBox nomeETipo = new VBox(2, nome, tipo);
         nomeETipo.setAlignment(Pos.CENTER);
         nomeETipo.setMaxSize(VBox.USE_PREF_SIZE, VBox.USE_PREF_SIZE);
-        nomeETipo.setTranslateY(30);
+        nomeETipo.setTranslateY(38);
         nomeETipo.setStyle(
                 "-fx-background-color: #00000066;"
         );
@@ -150,8 +150,9 @@ public class TelaSelecao {
 
         // distância das bordas
         for (Label l : new Label[] { cima, esquerda, direita, baixo }) {
-            StackPane.setMargin(l, new Insets(6));
+            StackPane.setMargin(l, new Insets(2));
         }
+
 
         String imagem = "/imagens/cartasSelecao/" + carta.getId() + ".png";
         cartaVisual.setStyle(
@@ -168,12 +169,16 @@ public class TelaSelecao {
         nome.setStyle("-fx-text-fill: #F5D58A; -fx-font-weight: bold;");
         tipo.setStyle("-fx-text-fill: #F5D58A; -fx-font-size: 10px;");
 
-        cima.setStyle("-fx-text-fill: white; -fx-font-size: 16px;");
-        baixo.setStyle("-fx-text-fill: white; -fx-font-size: 16px;");
-        esquerda.setStyle("-fx-text-fill: white; -fx-font-size: 16px;");
-        direita.setStyle("-fx-text-fill: white; -fx-font-size: 16px;");
-
-        // EVENTO DE CLIQUE NA CARTA
+        for (Label l : new Label[] { cima, esquerda, direita, baixo }) {
+            l.setStyle(
+                    "-fx-background-color: #1C2B40;" +
+                            "-fx-text-fill: #F5D58A;" +
+                            "-fx-font-weight: extra-bold;" +
+                            "-fx-border-width: 2px;" +
+                            "-fx-border-color: #F5D58A;" +
+                            "-fx-border-radius: 3;");
+        }
+            // EVENTO DE CLIQUE NA CARTA
         cartaVisual.setOnMouseClicked(event -> {
 
             boolean selecionou = jogo.selecionarCarta(carta);
